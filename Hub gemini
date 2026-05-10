@@ -1,0 +1,92 @@
+-- Carregando Motores Externos
+getgenv().le = getgenv().le or loadstring(game:HttpGet('https://raw.githubusercontent.com/AAPVdev/scripts/refs/heads/main/LimbExtender.lua'))()
+local LimbExtender = getgenv().le
+local Sense = loadstring(game:HttpGet('https://sirius.menu/sense'))()
+
+local le = LimbExtender({
+    LISTEN_FOR_INPUT = false,
+    USE_HIGHLIGHT = false,
+})
+
+-- Interface Rayfield
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Gemini Hub - Heitor & Gemini",
+    LoadingTitle = "AXIOS ENGINE LOADED",
+    LoadingSubtitle = "O código bruto que você queria!",
+    Theme = "Default",
+    ConfigurationSaving = { Enabled = false },
+    KeySystem = false 
+})
+
+-- Variaveis de Controle
+local Settings = { Speed = 16, Jump = 50 }
+
+-- ABA DE COMBATE (HITBOX)
+local HitboxTab = Window:CreateTab("Combate", "crosshair")
+
+HitboxTab:CreateToggle({
+    Name = "Ativar Hitbox (Limb Extender)",
+    CurrentValue = false,
+    Callback = function(Value) le:Toggle(Value) end,
+})
+
+HitboxTab:CreateSlider({
+    Name = "Tamanho da Hitbox",
+    Range = {5, 50},
+    Increment = 0.5,
+    CurrentValue = 10,
+    Callback = function(Value) le:Set("LIMB_SIZE", Value) end,
+})
+
+HitboxTab:CreateDropdown({
+    Name = "Alvo (Membro)",
+    Options = {"Head", "HumanoidRootPart", "UpperTorso"},
+    CurrentOption = {"Head"},
+    Callback = function(Option) le:Set("TARGET_LIMB", Option[1]) end,
+})
+
+-- ABA DE VISUAIS (ESP)
+local VisualTab = Window:CreateTab("Visual/ESP", "eye")
+
+VisualTab:CreateToggle({
+    Name = "Ativar ESP (Sense)",
+    CurrentValue = false,
+    Callback = function(Value) 
+        Sense.teamSettings.enemy.enabled = Value 
+        Sense.teamSettings.enemy.box = Value
+        Sense.teamSettings.enemy.name = Value
+    end,
+})
+
+-- ABA DE MOVIMENTO (Nossa marca registrada)
+local MoveTab = Window:CreateTab("Movimento", "zap")
+
+MoveTab:CreateSlider({
+    Name = "Velocidade (Speed)",
+    Range = {16, 300},
+    Increment = 1,
+    CurrentValue = 16,
+    Callback = function(Value) Settings.Speed = Value end,
+})
+
+MoveTab:CreateSlider({
+    Name = "Pulo (JumpPower)",
+    Range = {50, 600},
+    Increment = 1,
+    CurrentValue = 50,
+    Callback = function(Value) Settings.Jump = Value end,
+})
+
+-- MOTOR DE ATUALIZAÇÃO
+game:GetService("RunService").RenderStepped:Connect(function()
+    local Char = game.Players.LocalPlayer.Character
+    if Char and Char:FindFirstChild("Humanoid") then
+        Char.Humanoid.WalkSpeed = Settings.Speed
+        Char.Humanoid.JumpPower = Settings.Jump
+    end
+end)
+
+Sense.Load()
+Rayfield:Notify({Title = "Gemini Hub V11", Content = "Hitbox Axios ativado!", Duration = 5})
